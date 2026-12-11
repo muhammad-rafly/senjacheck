@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SenjaCheck — Is this Solana token safe to buy?</title>
+<meta name="description" content="Paste a Solana token address. Get a plain-language safety check powered by CoinGecko onchain data before you swap.">
+<style>
+:root{--bg:#17102b;--bg2:#241540;--card:#ffffff;--ink:#1d1730;--muted:#6f6885;--orange:#ff7a29;--pink:#ff4d7e;--purple:#7c4dff;--green:#12b76a;--amber:#f59e0b;--red:#ef4444;--line:#eee7ff;--soft:#f7f3ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 85% -10%,#5b2a86 0,transparent 60%),radial-gradient(800px 480px at -10% 10%,#8a2b5c 0,transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,#1b1236);min-height:100vh}
+a{color:var(--purple)}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 18px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#fff;padding:8px 2px 20px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:22px;letter-spacing:-.02em}
+.sun{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#ffb03a,var(--orange) 45%,var(--pink));display:grid;place-items:center;font-size:21px;box-shadow:0 10px 26px #ff7a2955}
+.logo small{display:block;font-size:11px;font-weight:700;color:#cfc3f5;letter-spacing:.14em;text-transform:uppercase}
+.lang{display:flex;background:#ffffff1c;border:1px solid #ffffff33;border-radius:999px;padding:4px}
+.lang button{border:0;background:transparent;color:#e9e2ff;font-weight:800;padding:7px 14px;border-radius:999px;cursor:pointer}
+.lang button.on{background:#fff;color:var(--ink)}
+.hero{color:#fff;text-align:center;padding:26px 8px 24px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:0 0 14px;letter-spacing:-.035em}
+.hero h1 .grad{background:linear-gradient(90deg,#ffb03a,var(--orange),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:0 auto;color:#ddd2ff;font-size:17px;line-height:1.55}
+.card{background:var(--card);border-radius:26px;padding:22px;box-shadow:0 24px 60px #00000055}
+.searchrow{display:flex;gap:10px}
+.searchrow input{flex:1;min-width:0;border:2px solid var(--line);border-radius:16px;padding:16px;font-size:16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;outline:none}
+.searchrow input:focus{border-color:var(--purple)}
+.btn{border:0;border-radius:16px;padding:16px 22px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--orange),var(--pink));cursor:pointer;box-shadow:0 12px 26px #ff4d7e44;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.hint{color:var(--muted);font-size:13px;margin:12px 2px 0;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.chips span{font-size:13px;font-weight:800;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer}
+.chip:hover{border-color:var(--orange);color:var(--orange)}
+details{margin-top:16px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+summary{cursor:pointer;font-weight:800;font-size:14px}
+details p{color:var(--muted);font-size:13px;line-height:1.55}
+details input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font-family:ui-monospace,monospace}
+#status{display:none;margin-top:18px;border-radius:16px;padding:14px 16px;font-weight:700}
+#status.err{display:block;background:#fff1f2;color:#9f1239;border:1px solid #fecdd3}
+#status.load{display:block;background:var(--soft);color:var(--purple);border:1px solid var(--line)}
+#result{display:none;margin-top:20px}
+.verdict{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center}
+.gauge{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--green) calc(var(--score)*1%),#eee7ff 0)}
+.gauge .inner{width:132px;height:132px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center}
+.gauge b{font-size:42px;line-height:1}.gauge small{color:var(--muted);font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tokenline{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.tokenline img{width:52px;height:52px;border-radius:16px;object-fit:cover;background:var(--soft)}
+.tokenline h2{margin:0;font-size:30px;letter-spacing:-.02em}
+.sym{background:var(--soft);border:1px solid var(--line);padding:5px 10px;border-radius:999px;font-weight:900;color:var(--purple)}
+.light{font-size:21px;font-weight:900;margin:12px 0 6px}
+.plain{color:#453d63;line-height:1.6;margin:0}
+.addr{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);word-break:break-all;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:15px}
+.stat small{display:block;color:var(--muted);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.stat b{font-size:20px}.stat em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.panel{border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h3{margin:0 0 12px;font-size:17px}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.check li{display:flex;gap:10px;line-height:1.45;font-size:14px}
+.ico{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900}
+.ico.ok{background:#dcfce7;color:#15803d}.ico.warn{background:#fef3c7;color:#b45309}.ico.bad{background:#fee2e2;color:#b91c1c}
+.check small{display:block;color:var(--muted);margin-top:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.section{color:#fff;margin-top:38px}
+.section h2{font-size:27px;letter-spacing:-.02em;margin:0 0 6px}
+.section p{color:#cfc3f5;margin:0 0 16px;line-height:1.55}
+.trend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tcard{background:#ffffff14;border:1px solid #ffffff2b;border-radius:20px;padding:16px;color:#fff;cursor:pointer;text-align:left;width:100%}
+.tcard:hover{background:#ffffff20}
+.tcard b{font-size:17px}.tcard .row{display:flex;justify-content:space-between;gap:10px;margin-top:9px;color:#ddd2ff;font-size:13px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.how .panel{background:#fff}
+footer{color:#b9a9e8;text-align:center;margin-top:42px;font-size:13px;line-height:1.7}
+footer a{color:#fff}
+@media(max-width:760px){.verdict{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.cols,.trend,.how{grid-template-columns:1fr}.searchrow{flex-direction:column}.btn{width:100%}.hero{padding-top:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><div class="sun">🌇</div><div>SenjaCheck<small>Solana token safety</small></div></div>
+  <div class="lang"><button id="langEn" class="on" onclick="setLang('en')">EN</button><button id="langId" onclick="setLang('id')">ID</button></div>
+</header>
+
+<section class="hero">
+  <h1 id="h1">Before you swap,<br><span class="grad">check the token.</span></h1>
+  <p id="heroP">Paste any Solana token address and get a plain-language safety verdict in seconds — liquidity, pool age, trading activity and sell pressure, powered by CoinGecko onchain data. No jargon, no ten-tab dashboards.</p>
+</section>
+
+<main class="card">
+  <form class="searchrow" onsubmit="event.preventDefault();checkToken(document.getElementById('addr').value)">
+    <input id="addr" placeholder="Paste a Solana token mint address…" autocomplete="off" spellcheck="false">
+    <button class="btn" id="checkBtn" type="submit">Check token →</button>
+  </form>
+  <p class="hint" id="hint">We never ask you to connect a wallet or sign anything. This is a read-only check.</p>
+  <div class="chips"><span id="tryLabel">Try one:</span>
+    <button class="chip" onclick="demo('DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263')">🐶 BONK</button>
+    <button class="chip" onclick="demo('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm')">🐕 WIF</button>
+    <button class="chip" onclick="demo('7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr')">🐱 POPCAT</button>
+    <button class="chip" onclick="demo('MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5')">🐈 MEW</button>
+    <button class="chip" onclick="demo('JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN')">🪐 JUP</button>
+  </div>
+  <details>
+    <summary id="keyTitle">Have a CoinGecko API key? Use it for richer data (optional)</summary>
+    <p id="keyP">SenjaCheck works out of the box with CoinGecko's public onchain data. If you claimed the hackathon Analyst key (or have a free Demo key), paste it here — it stays in your browser (localStorage), is sent only to CoinGecko, and unlocks the CoinGecko API onchain endpoints. Never share your key with anyone else.</p>
+    <input id="cgKey" type="password" placeholder="CG-…" autocomplete="off">
+  </details>
+  <div id="status"></div>
+
+  <section id="result">
+    <div class="verdict">
+      <div class="gauge" id="gauge" style="--score:0"><div class="inner"><div><b id="score">–</b><br><small id="scoreLabel">Safety score</small></div></div></div>
+      <div>
+        <div class="tokenline"><img id="tImg" alt=""><h2 id="tName">Token</h2><span class="sym" id="tSym">—</span><span class="sym" id="tSrc">Live data</span></div>
+        <div class="light" id="light"></div>
+        <p class="plain" id="plain"></p>
+        <div class="addr" id="tAddr"></div>
+      </div>
+    </div>
+    <div class="grid" id="stats"></div>
+    <div class="cols">
+      <div class="panel"><h3 id="whyTitle">Why this score?</h3><ul class="check" id="checks"></ul></div>
+      <div class="panel"><h3 id="beforeTitle">Before you swap</h3><ul class="check" id="advice"></ul></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="copyBtn" onclick="copySummary()">📋 Copy summary</button>
+      <a class="btn ghost" id="gtLink" target="_blank" rel="noopener" style="text-decoration:none">View pools on GeckoTerminal ↗</a>
+      <a class="btn ghost" id="cgLink" target="_blank" rel="noopener" style="text-decoration:none;display:none">View on CoinGecko ↗</a>
+    </div>
+  </section>
+</main>
+
+<section class="section">
+  <h2 id="trendH">🔥 Trending on Solana right now</h2>
+  <p id="trendP">The long tail moves fast. Tap any trending pool to run a safety check on its token before you ape in.</p>
+  <div class="trend" id="trend"><p style="color:#cfc3f5">Loading live pools…</p></div>
+</section>
+
+<section class="section">
+  <h2 id="howH">How SenjaCheck works</h2>
+  <p id="howP">Three steps, ten seconds, no wallet connection.</p>
+  <div class="how">
+    <div class="panel"><h3>1. 📋 Paste</h3><p style="color:var(--muted);line-height:1.55" id="how1">Copy a token mint address from X, Telegram or a DEX and paste it above.</p></div>
+    <div class="panel"><h3>2. 🦎 CoinGecko data</h3><p style="color:var(--muted);line-height:1.55" id="how2">We pull the token's pools, liquidity, volume and trades from CoinGecko's onchain API (Solana network).</p></div>
+    <div class="panel"><h3>3. 🚦 Plain verdict</h3><p style="color:var(--muted);line-height:1.55" id="how3">You get a traffic-light score and the reasons behind it, in English or Bahasa Indonesia.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div id="foot1">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Onchain pools via <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> · Built for the Long Tail hackathon on Superteam Earn</div>
+  <div id="foot2">SenjaCheck is an information tool, not financial advice. A green score never guarantees a token is safe.</div>
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let LANG=localStorage.getItem('senja-lang')||'en', LAST=null;
+const T={
+ en:{h1:'Before you swap,<br><span class="grad">check the token.</span>',heroP:'Paste any Solana token address and get a plain-language safety verdict in seconds — liquidity, pool age, trading activity and sell pressure, powered by CoinGecko onchain data. No jargon, no ten-tab dashboards.',ph:'Paste a Solana token mint address…',check:'Check token →',hint:'We never ask you to connect a wallet or sign anything. This is a read-only check.',try:'Try one:',keyT:'Have a CoinGecko API key? Use it for richer data (optional)',score:'Safety score',why:'Why this score?',before:'Before you swap',copy:'📋 Copy summary',copied:'✅ Copied!',trendH:'🔥 Trending on Solana right now',trendP:'The long tail moves fast. Tap any trending pool to run a safety check on its token before you ape in.',howH:'How SenjaCheck works',howP:'Three steps, ten seconds, no wallet connection.',loading:'Checking pools, liquidity and trades…',invalid:'That does not look like a Solana mint address (32–44 base58 characters). Check you copied the token address, not a wallet or transaction.',notfound:'No Solana pools found for that address. It may be brand new, on another chain, or not a token mint. Treat unknown tokens as high risk.',live:'Live data',sample:'Sample data (offline fallback)',green:'🟢 Looks established',amber:'🟡 Proceed with caution',red:'🔴 High risk — slow down'},
+ id:{h1:'Sebelum swap,<br><span class="grad">cek tokennya dulu.</span>',heroP:'Tempel alamat token Solana apa pun dan dapatkan vonis keamanan bahasa sederhana dalam hitungan detik — likuiditas, umur pool, aktivitas trading, dan tekanan jual, ditenagai data onchain CoinGecko. Tanpa jargon, tanpa dashboard ribet.',ph:'Tempel alamat mint token Solana…',check:'Cek token →',hint:'Kami tidak pernah minta connect wallet atau tanda tangan apa pun. Ini cek read-only.',try:'Coba satu:',keyT:'Punya API key CoinGecko? Pakai untuk data lebih kaya (opsional)',score:'Skor keamanan',why:'Kenapa skornya segini?',before:'Sebelum kamu swap',copy:'📋 Salin ringkasan',copied:'✅ Tersalin!',trendH:'🔥 Lagi trending di Solana',trendP:'Long tail bergerak cepat. Tap pool trending mana pun untuk cek keamanan tokennya sebelum ikut-ikutan beli.',howH:'Cara kerja SenjaCheck',howP:'Tiga langkah, sepuluh detik, tanpa connect wallet.',loading:'Mengecek pool, likuiditas, dan transaksi…',invalid:'Itu tidak terlihat seperti alamat mint Solana (32–44 karakter base58). Pastikan yang disalin alamat token, bukan wallet atau transaksi.',notfound:'Tidak ada pool Solana untuk alamat itu. Mungkin masih sangat baru, di chain lain, atau bukan mint token. Anggap token tak dikenal sebagai risiko tinggi.',live:'Data live',sample:'Data contoh (fallback offline)',green:'🟢 Terlihat mapan',amber:'🟡 Hati-hati, pelan-pelan',red:'🔴 Risiko tinggi — jangan buru-buru'}
+};
+function setLang(l){LANG=l;localStorage.setItem('senja-lang',l);const t=T[l];
+ $('langEn').classList.toggle('on',l==='en');$('langId').classList.toggle('on',l==='id');
+ $('h1').innerHTML=t.h1;$('heroP').textContent=t.heroP;$('addr').placeholder=t.ph;$('checkBtn').textContent=t.check;$('hint').textContent=t.hint;$('tryLabel').textContent=t.try;$('keyTitle').textContent=t.keyT;$('scoreLabel').textContent=t.score;$('whyTitle').textContent=t.why;$('beforeTitle').textContent=t.before;$('copyBtn').textContent=t.copy;$('trendH').textContent=t.trendH;$('trendP').textContent=t.trendP;$('howH').textContent=t.howH;$('howP').textContent=t.howP;
+ if(LAST)render(LAST);
+}
+const fmt$=v=>{v=+v;if(!isFinite(v))return'—';if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(2)+'M';if(v>=1e3)return'$'+(v/1e3).toFixed(1)+'K';return'$'+v.toFixed(2)};
+const fmtP=v=>{v=+v;if(!isFinite(v))return'—';if(v>=1)return'$'+v.toFixed(4);if(v>=0.01)return'$'+v.toFixed(5);return'$'+v.toPrecision(3)};
+const pct=v=>{v=+v;if(!isFinite(v))return'—';return(v>0?'+':'')+v.toFixed(1)+'%'};
+const ageStr=d=>{if(!d)return'—';const ms=Date.now()-new Date(d).getTime(),h=ms/36e5;if(h<1)return Math.max(1,Math.round(ms/6e4))+'m';if(h<48)return Math.round(h)+'h';return Math.round(h/24)+'d'};
+function status(msg,cls){const s=$('status');s.textContent=msg||'';s.className=cls||'';s.style.display=msg?'block':'none'}
+function demo(a){$('addr').value=a;checkToken(a)}
+const SAMPLES={
+ 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263':{name:'Bonk',symbol:'BONK',image:'https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg',price:0.00000188,fdv:165583942,mcap:165583942,liq:1307834,vol24:351260,change24:-4.2,change1h:0.8,buys:4200,sells:3900,traders:5100,poolAgeDays:900,dex:'Raydium',cgId:'bonk',sample:true,poolCount:3},
+ 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm':{name:'dogwifhat',symbol:'WIF',image:'',price:0.42,fdv:419000000,mcap:419000000,liq:5200000,vol24:8400000,change24:3.1,change1h:0.4,buys:9100,sells:8600,traders:12400,poolAgeDays:740,dex:'Raydium',cgId:'dogwifhat',sample:true,poolCount:5},
+ '7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr':{name:'Popcat',symbol:'POPCAT',image:'',price:0.11,fdv:108000000,mcap:108000000,liq:2100000,vol24:2600000,change24:-6.8,change1h:-1.2,buys:3800,sells:4100,traders:5600,poolAgeDays:680,dex:'Raydium',cgId:'popcat',sample:true,poolCount:4},
+ 'MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5':{name:'cat in a dogs world',symbol:'MEW',image:'',price:0.0016,fdv:142000000,mcap:142000000,liq:1600000,vol24:1900000,change24:8.4,change1h:1.1,buys:4600,sells:3900,traders:6100,poolAgeDays:620,dex:'Raydium',cgId:'cat-in-a-dogs-world',sample:true,poolCount:4},
+ 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN':{name:'Jupiter',symbol:'JUP',image:'',price:0.21,fdv:2890000000,mcap:690000000,liq:9800000,vol24:15200000,change24:1.9,change1h:0.2,buys:11200,sells:10400,traders:15800,poolAgeDays:690,dex:'Meteora',cgId:'jupiter-exchange-solana',sample:true,poolCount:6}
+};
+async function fetchJSON(url,headers){const r=await fetch(url,{headers:headers||{}});if(!r.ok)throw new Error(r.status);return r.json()}
+async function checkToken(raw){
+ const addr=(raw||'').trim();const t=T[LANG];
+ if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr)){status(t.invalid,'err');return}
+ status(t.loading,'load');$('result').style.display='none';
+ const key=$('cgKey').value.trim();if(key)localStorage.setItem('senja-cg-key',key);
+ try{
+  let tok,pools;
+  if(key){
+   const base=key.startsWith('CG-')&&key.length>20?'https://pro-api.coingecko.com/api/v3':'https://api.coingecko.com/api/v3';
+   const hdr={'x-cg-pro-api-key':key,'x-cg-demo-api-key':key};
+   tok=await fetchJSON(base+'/onchain/networks/solana/tokens/'+addr,hdr);
+   pools=await fetchJSON(base+'/onchain/networks/solana/tokens/'+addr+'/pools',hdr);
+  }else{
+   tok=await fetchJSON('https://api.geckoterminal.com/api/v2/networks/solana/tokens/'+addr);
+   pools=await fetchJSON('https://api.geckoterminal.com/api/v2/networks/solana/tokens/'+addr+'/pools');
+  }
+  const a=tok.data.attributes, list=(pools.data||[]).slice().sort((x,y)=>(+y.attributes.reserve_in_usd||0)-(+x.attributes.reserve_in_usd||0));
+  if(!list.length){status(t.notfound,'err');return}
+  const p=list[0].attributes, tx=p.transactions&&p.transactions.h24||{};
+  const liq=list.reduce((s,x)=>s+(+x.attributes.reserve_in_usd||0),0);
+  LAST={addr,name:a.name,symbol:(a.symbol||'').toUpperCase(),image:a.image_url,price:+a.price_usd,fdv:+a.fdv_usd,mcap:+a.market_cap_usd,liq,vol24:+(a.volume_usd&&a.volume_usd.h24)||+(p.volume_usd&&p.volume_usd.h24)||0,
+   change24:+(p.price_change_percentage&&p.price_change_percentage.h24),change1h:+(p.price_change_percentage&&p.price_change_percentage.h1),
+   buys:tx.buys||0,sells:tx.sells||0,traders:tx.unique_traders||0,poolCreated:p.pool_created_at,dex:(list[0].relationships&&list[0].relationships.dex&&list[0].relationships.dex.data.id)||'DEX',cgId:a.coingecko_coin_id,sample:false,poolCount:list.length};
+  status('');render(LAST);
+ }catch(e){
+  if(SAMPLES[addr]){LAST={...SAMPLES[addr],addr};status('');render(LAST)}
+  else status(t.notfound,'err');
+ }
+}
+function score(d){
+ let s=0;const checks=[];
+ const add=(pts,level,en,id,subEn,subId)=>{s+=pts;checks.push({level,text:LANG==='id'?id:en,sub:LANG==='id'?subId:subEn})};
+ // Liquidity 0-30
+ if(d.liq>=1000000)add(30,'ok','Deep liquidity across pools','Likuiditas dalam di pool-poolnya',fmt$(d.liq)+' total reserve — easier to exit without crashing the price.',fmt$(d.liq)+' total cadangan — lebih mudah keluar tanpa menjatuhkan harga.');
+ else if(d.liq>=250000)add(24,'ok','Healthy liquidity','Likuiditas sehat',fmt$(d.liq)+' total reserve.',fmt$(d.liq)+' total cadangan.');
+ else if(d.liq>=50000)add(16,'warn','Thin liquidity','Likuiditas tipis',fmt$(d.liq)+' reserve — modest sells can move the price a lot.',fmt$(d.liq)+' cadangan — penjualan kecil saja bisa menggerakkan harga jauh.');
+ else if(d.liq>=10000)add(8,'bad','Very thin liquidity','Likuiditas sangat tipis',fmt$(d.liq)+' reserve — exiting may be hard or costly.',fmt$(d.liq)+' cadangan — keluar bisa sulit atau mahal.');
+ else add(2,'bad','Almost no liquidity','Hampir tidak ada likuiditas',fmt$(d.liq)+' reserve — classic rug setup territory.',fmt$(d.liq)+' cadangan — wilayah klasik rug pull.');
+ // Pool age 0-20
+ const days=d.poolAgeDays!=null?d.poolAgeDays:(d.poolCreated?(Date.now()-new Date(d.poolCreated))/864e5:0);
+ if(days>=180)add(20,'ok','Oldest top pool is well established','Pool utama sudah lama berdiri','Top pool age ≈ '+Math.round(days)+' days.','Umur pool utama ≈ '+Math.round(days)+' hari.');
+ else if(days>=30)add(15,'ok','Pool has survived its first month','Pool sudah melewati bulan pertama','Top pool age ≈ '+Math.round(days)+' days.','Umur pool utama ≈ '+Math.round(days)+' hari.');
+ else if(days>=7)add(9,'warn','Pool is still young','Pool masih muda','Top pool age ≈ '+Math.round(days)+' days — most rugs happen early.','Umur pool utama ≈ '+Math.round(days)+' hari — kebanyakan rug terjadi di awal.');
+ else add(3,'bad','Brand-new pool','Pool baru banget','Top pool age ≈ '+ageStr(d.poolCreated)+' — highest-risk window.','Umur pool utama ≈ '+ageStr(d.poolCreated)+' — jendela risiko tertinggi.');
+ // Activity 0-20
+ if(d.traders>=2000)add(20,'ok','Many real traders today','Banyak trader asli hari ini',d.traders.toLocaleString()+' unique traders in 24h on the top pool.',d.traders.toLocaleString()+' trader unik dalam 24 jam di pool utama.');
+ else if(d.traders>=500)add(15,'ok','Active trading','Trading aktif',d.traders.toLocaleString()+' unique traders in 24h.',d.traders.toLocaleString()+' trader unik dalam 24 jam.');
+ else if(d.traders>=100)add(9,'warn','Quiet trading','Trading sepi',d.traders.toLocaleString()+' unique traders in 24h.',d.traders.toLocaleString()+' trader unik dalam 24 jam.');
+ else add(4,'bad','Almost nobody is trading it','Hampir tidak ada yang trading',d.traders.toLocaleString()+' unique traders in 24h.',d.traders.toLocaleString()+' trader unik dalam 24 jam.');
+ // Buy/sell balance 0-15
+ const tot=d.buys+d.sells, sellShare=tot?d.sells/tot:0.5;
+ if(tot&&sellShare<0.45)add(15,'ok','Buyers outnumber sellers','Pembeli lebih banyak dari penjual',d.buys.toLocaleString()+' buys vs '+d.sells.toLocaleString()+' sells (24h).',d.buys.toLocaleString()+' beli vs '+d.sells.toLocaleString()+' jual (24 jam).');
+ else if(tot&&sellShare<0.55)add(11,'ok','Balanced buy/sell pressure','Tekanan beli/jual seimbang',d.buys.toLocaleString()+' buys vs '+d.sells.toLocaleString()+' sells (24h).',d.buys.toLocaleString()+' beli vs '+d.sells.toLocaleString()+' jual (24 jam).');
+ else if(tot&&sellShare<0.65)add(6,'warn','Sellers are taking over','Penjual mulai mendominasi',d.buys.toLocaleString()+' buys vs '+d.sells.toLocaleString()+' sells (24h).',d.buys.toLocaleString()+' beli vs '+d.sells.toLocaleString()+' jual (24 jam).');
+ else add(2,'bad','Heavy sell pressure','Tekanan jual berat',d.buys.toLocaleString()+' buys vs '+d.sells.toLocaleString()+' sells (24h).',d.buys.toLocaleString()+' beli vs '+d.sells.toLocaleString()+' jual (24 jam).');
+ // Volatility / FDV sanity 0-15
+ const ch=Math.abs(d.change24||0);
+ if(ch<15)add(15,'ok','Price is not in free-fall or vertical pump','Harga tidak sedang terjun bebas atau pump vertikal','24h change '+pct(d.change24)+'.','Perubahan 24 jam '+pct(d.change24)+'.');
+ else if(ch<40)add(10,'warn','Big 24h move — expect whiplash','Pergerakan 24 jam besar — siap-siap goyang','24h change '+pct(d.change24)+'.','Perubahan 24 jam '+pct(d.change24)+'.');
+ else if(ch<100)add(5,'bad','Extreme 24h move','Pergerakan 24 jam ekstrem','24h change '+pct(d.change24)+' — entries here are usually exit liquidity.','Perubahan 24 jam '+pct(d.change24)+' — pembeli di sini biasanya jadi exit liquidity.');
+ else add(1,'bad','Parabolic / collapsing','Parabolik / runtuh','24h change '+pct(d.change24)+' — this is gambling, not investing.','Perubahan 24 jam '+pct(d.change24)+' — ini judi, bukan investasi.');
+ return{score:Math.min(100,Math.round(s)),checks,days};
+}
+function render(d){
+ const t=T[LANG],{score:sc,checks}=score(d);
+ $('result').style.display='block';
+ $('gauge').style.setProperty('--score',sc);
+ $('gauge').style.background='conic-gradient('+(sc>=70?'var(--green)':sc>=45?'var(--amber)':'var(--red)')+' '+(sc*1)+'%,#eee7ff 0)';
+ $('score').textContent=sc;
+ $('tName').textContent=d.name;$('tSym').textContent='$'+d.symbol;$('tSrc').textContent=d.sample?t.sample:t.live;
+ $('tImg').src=d.image||'';$('tImg').style.display=d.image?'block':'none';
+ $('tAddr').textContent=d.addr||'';
+ $('light').textContent=sc>=70?t.green:sc>=45?t.amber:t.red;
+ $('plain').textContent=LANG==='id'
+  ?(sc>=70?d.name+' punya likuiditas, umur pool, dan aktivitas trading yang terlihat mapan untuk ukuran token long-tail. Tetap bukan jaminan aman — cek checklist di bawah sebelum swap.'
+    :sc>=45?d.name+' punya beberapa tanda sehat, tapi juga bendera kuning. Kalau tetap mau masuk, pakai ukuran kecil dan siap-siap volatilitas.'
+    :d.name+' menunjukkan beberapa tanda risiko klasik token long-tail. Kebanyakan orang sebaiknya melewatkan ini, atau hanya pakai uang yang siap hilang total.')
+  :(sc>=70?d.name+' shows established liquidity, pool age and trading activity for a long-tail token. That is not a guarantee — run the checklist below before you swap.'
+    :sc>=45?d.name+' has some healthy signs, but also yellow flags. If you still enter, size small and expect volatility.'
+    :d.name+' shows several classic long-tail risk signs. Most people should skip this, or only use money they can afford to lose entirely.');
+ const S=LANG==='id'?['Harga','Likuiditas pool','Volume 24 jam','Market cap / FDV','Perubahan 24 jam','Trader unik 24 jam','Beli vs jual 24 jam','Pool utama']:['Price','Pool liquidity','24h volume','Market cap / FDV','24h change','Unique traders 24h','Buys vs sells 24h','Top pool'];
+ const vals=[
+  [S[0],fmtP(d.price),''],
+  [S[1],fmt$(d.liq),(d.poolCount||1)+' pools'],
+  [S[2],fmt$(d.vol24),''],
+  [S[3],fmt$(d.mcap||d.fdv),'FDV '+fmt$(d.fdv)],
+  [S[4],'<span class="'+(d.change24>=0?'pos':'neg')+'">'+pct(d.change24)+'</span>','1h '+pct(d.change1h)],
+  [S[5],(d.traders||0).toLocaleString(),''],
+  [S[6],(d.buys||0).toLocaleString()+' / '+(d.sells||0).toLocaleString(),''],
+  [S[7],String(d.dex||'—').replace(/^./,c=>c.toUpperCase()),d.poolCreated?('since '+new Date(d.poolCreated).toLocaleDateString()):'']
+ ];
+ $('stats').innerHTML=vals.map(v=>'<div class="stat"><small>'+v[0]+'</small><b>'+v[1]+'</b>'+(v[2]?'<em>'+v[2]+'</em>':'')+'</div>').join('');
+ $('checks').innerHTML=checks.map(c=>'<li><span class="ico '+c.level+'">'+(c.level==='ok'?'✓':c.level==='warn'?'!':'✕')+'</span><div><b>'+c.text+'</b><small>'+c.sub+'</small></div></li>').join('');
+ const adv=LANG==='id'?[
+  ['Verifikasi alamat mint dari sumber resmi proyek','Token palsu dengan nama sama itu umum. Cocokkan alamatnya karakter demi karakter.'],
+  ['Cek apakah kamu bisa jual sebelum beli besar','Likuiditas tipis berarti harga jualmu bisa jauh di bawah harga layar.'],
+  ['Atur slippage sadar, jangan asal naikkan','Slippage tinggi di pool tipis = kamu yang membayar pump orang lain.'],
+  ['Anggap skor hijau bukan jaminan','Mint/freeze authority dan konsentrasi holder bisa berubah; cek juga di explorer.']]
+ :[['Verify the mint address from the project\'s official source','Fake tokens with the same name are common. Match the address character by character.'],
+  ['Check you can sell before you buy big','Thin liquidity means your sell price can be far below the screen price.'],
+  ['Set slippage deliberately, do not just crank it','High slippage in a thin pool means you fund someone else\'s pump.'],
+  ['Treat a green score as no guarantee','Mint/freeze authority and holder concentration can change; check an explorer too.']];
+ $('advice').innerHTML=adv.map(a=>'<li><span class="ico warn">→</span><div><b>'+a[0]+'</b><small>'+a[1]+'</small></div></li>').join('');
+ $('gtLink').href='https://www.geckoterminal.com/solana/tokens/'+(d.addr||'');
+ if(d.cgId){$('cgLink').style.display='inline-block';$('cgLink').href='https://www.coingecko.com/en/coins/'+d.cgId}else $('cgLink').style.display='none';
+ LAST={...d,_score:sc};
+}
+function copySummary(){
+ if(!LAST)return;const d=LAST;
+ const txt='SenjaCheck: '+d.name+' ($'+d.symbol+') — safety score '+d._score+'/100. Liquidity '+fmt$(d.liq)+', 24h volume '+fmt$(d.vol24)+', 24h change '+pct(d.change24)+'. Mint: '+d.addr+' · Data by CoinGecko';
+ navigator.clipboard.writeText(txt).then(()=>{$('copyBtn').textContent=T[LANG].copied;setTimeout(()=>$('copyBtn').textContent=T[LANG].copy,1800)});
+}
+async function loadTrending(){
+ try{
+  const j=await fetchJSON('https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1');
+  const items=(j.data||[]).filter(p=>p.relationships&&p.relationships.base_token).slice(0,6);
+  $('trend').innerHTML=items.map(p=>{const a=p.attributes,mint=p.relationships.base_token.data.id.replace('solana_','');
+   return '<button class="tcard" onclick="demo(\''+mint+'\')"><b>'+a.name+'</b><div class="row"><span>'+fmtP(a.base_token_price_usd)+'</span><span class="'+(+a.price_change_percentage.h24>=0?'pos':'neg')+'">'+pct(a.price_change_percentage.h24)+' 24h</span></div><div class="row"><span>Liq '+fmt$(a.reserve_in_usd)+'</span><span>Vol '+fmt$(a.volume_usd.h24)+'</span></div></button>'}).join('');
+ }catch(e){
+  const fb=[['BONK / SOL','DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',0.00000188,-4.2,1307834,351260],['WIF / SOL','EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm',0.42,3.1,5200000,8400000],['POPCAT / SOL','7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr',0.11,-6.8,2100000,2600000],['MEW / SOL','MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5',0.0016,8.4,1600000,1900000],['JUP / SOL','JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',0.21,1.9,9800000,15200000]];
+  $('trend').innerHTML=fb.map(f=>'<button class="tcard" onclick="demo(\''+f[1]+'\')"><b>'+f[0]+'</b><div class="row"><span>'+fmtP(f[2])+'</span><span class="'+(f[3]>=0?'pos':'neg')+'">'+pct(f[3])+' 24h</span></div><div class="row"><span>Liq '+fmt$(f[4])+'</span><span>Vol '+fmt$(f[5])+'</span></div></button>').join('')+'<p style="color:#cfc3f5;font-size:12px;grid-column:1/-1">Sample snapshot shown — live trending loads automatically when the CoinGecko API is reachable.</p>';
+ }
+}
+$('cgKey').value=localStorage.getItem('senja-cg-key')||'';
+setLang(LANG);loadTrending();
+const q=new URLSearchParams(location.search).get('token');if(q)demo(q);
+</script>
+</body>
+</html>
